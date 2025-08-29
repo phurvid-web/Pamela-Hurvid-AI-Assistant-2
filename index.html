@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pamela Hurvid - Portfolio</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            color: #333;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 2rem 1rem;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            color: #2d3748;
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            color: #4a5568;
+            margin-bottom: 1rem;
+        }
+
+        .visitor-type-selector {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 1rem;
+            margin: 1rem auto;
+            max-width: 800px;
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        .visitor-type-selector h3 {
+            margin-bottom: 0.75rem;
+            color: #2d3748;
+            font-size: 1rem;
+        }
+
+        .visitor-buttons {
+            display: flex;
+            gap: 0.5rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .visitor-btn {
+            background: #e6fffa;
+            border: 2px solid #4fd1c7;
+            color: #234e52;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .visitor-btn:hover, .visitor-btn.active {
+            background: #4fd1c7;
+            color: white;
+        }
+
+        .chat-container {
+            flex: 1;
+            max-width: 800px;
+            margin: 1rem auto 2rem auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            min-height: 600px;
+        }
+
+        .chat-header {
+            background: linear-gradient(135deg, #4299e1, #3182ce);
+            color: white;
+            padding: 1.5rem;
+            text-align: center;
+        }
+
+        .chat-header h2 {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .chat-header p {
+            opacity: 0.9;
+            font-size: 0.95rem;
+        }
+
+        .conversation-context {
+            background: #f0f8ff;
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 0.85rem;
+            color: #4a5568;
+            display: none;
+        }
+
+        .suggested-questions {
+            background: #f7fafc;
+            padding: 1rem;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .suggested-questions h3 {
+            font-size: 0.9rem;
+            color: #4a5568;
+            margin-bottom: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .question-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .question-chip {
+            background: #e6fffa;
+            color: #234e52;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+            border: 1px solid #b2f5ea;
+        }
+
+        .question-chip:hover {
+            background: #4fd1c7;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .messages {
+            flex: 1;
+            padding: 1rem;
+            overflow-y: auto;
+            max-height: 400px;
+        }
+
+        .message {
+            margin-bottom: 1rem;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.user {
+            text-align: right;
+        }
+
+        .message.bot {
+            text-align: left;
+        }
+
+        .message-bubble {
+            display: inline-block;
+            max-width: 80%;
+            padding: 1rem 1.25rem;
+            border-radius: 18px;
+            line-height: 1.5;
+        }
+
+        .message.user .message-bubble {
+            background: linear-gradient(135deg, #4299e1, #3182ce);
+            color: white;
+        }
+
+        .message.bot .message-bubble {
+            background: #f7fafc;
+            color: #2d3748;
+            border: 1px solid #e2e8f0;
+        }
+
+        .message-actions {
+            margin-top: 0.5rem;
+            display: flex;
+            gap: 0.5rem;
+            justify-content: flex-start;
+        }
+
+        .message.user .message-actions {
+            justify-content: flex-end;
+        }
+
+        .action-btn {
+            background: #e2e8f0;
+            border: none;
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .action-btn:hover {
+            background: #cbd5e0;
+        }
+
+        .follow-up-suggestions {
+            margin-top: 0.5rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.25rem;
+        }
+
+        .follow-up-btn {
+            background: #bee3f8;
+            border: none;
+            padding: 0.25rem 0.5rem;
+            border-radius: 10px;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #2b6cb0;
+        }
+
+        .follow-up-btn:hover {
+            background: #90cdf4;
+        }
+
+        .typing-indicator {
+            display: none;
+            padding: 1rem 1.25rem;
+            color: #718096;
+            font-style: italic;
+        }
+
+        .typing-dots {
+            display: inline-block;
+        }
+
+        .typing-dots::after {
+            content: '...';
+            animation: typing 1.5s infinite;
+        }
+
+        @keyframes typing {
+            0%, 20% { content: '.'; }
+            40% { content: '..'; }
+            60%, 100% { content: '...'; }
+        }
+
+        .input-container {
+            padding: 1rem;
+            border-top: 1px solid #e2e8f0;
+            background: #fafafa;
+        }
+
+        .input-form {
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .message-input {
+            flex: 1;
+            padding: 0.75rem 1rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 25px;
+            outline: none;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .message-input:focus {
+            border-color: #4299e1;
+        }
+
+        .send-button {
+            background: linear-gradient(135deg, #4299e1, #3182ce);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            padding: 0.75rem 1.5rem;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .send-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(66, 153, 225, 0.3);
+        }
+
+        .feedback-container {
+            background: #f7fafc;
+            padding: 0.5rem 1rem;
+            border-top: 1px solid #e2e8f0;
+            text-align: center;
+            font-size: 0.8rem;
+            color: #4a5568;
+        }
+
+        .rating-buttons {
+            display: inline-flex;
+            gap: 0.5rem;
+            margin-left: 0.5rem;
+        }
+
+        .rating-btn {
+            background: none;
+            border: none;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+
+        .rating-btn:hover {
+            transform: scale(1.2);
+        }
+
+        .resource-links {
+            margin-top: 0.5rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .resource-link {
+            background: #e6fffa;
+            color: #234e52;
+            text-decoration: none;
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            transition: all 0.3s ease;
+        }
+
+        .resource-link:hover {
+            background: #4fd1c7;
+            color: white;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .header p {
+                font-size: 1rem;
+            }
+            
+            .chat-container {
+                margin: 1rem;
+                border-radius: 15px;
+                min-height: 500px;
+            }
+            
+            .visitor-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .question-chips {
+                flex-direction: column;
+            }
+            
+            .question-chip {
+                text-align: center;
+            }
+            
+            .message-bubble {
+                max-width: 90%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Pamela Hurvid</h1>
+        <p>Strategic Communications & Marketing Leader | Higher Education & Healthcare</p>
+    </div>
+
+    <div class="visitor-type-selector">
+        <h3>I'm here to help! What's your perspective?</h3>
+        <div class="visitor-buttons">
+            <button class="visitor-btn" onclick="setVisitorType('recruiter')">Recruiter/Hiring Manager</button>
+            <button class="visitor-btn" onclick="setVisitorType('peer')">Industry Peer</button>
+            <button class="visitor-btn" onclick="setVisitorType('student')">Student/Early Career</button>
+            <button class="visitor-btn" onclick="setVisitorType('general')">General Interest</button>
+        </div>
+    </div>
+
+    <div class="chat-container">
+        <div class="chat-header">
+            <h2>👋 Let's talk about Pamela's experience!</h2>
+            <p id="chatHeaderDesc">I'm here to help you understand her background, skills, and what makes her exceptional.</p>
+        </div>
+
+        <div class="conversation-context" id="conversationContext">
+            <strong>Context:</strong> <span id="contextText">Getting to know Pamela's background</span>
+        </div>
+
+        <div class="suggested-questions">
+            <h3 id="suggestedTitle">Suggested Questions</h3>
+            <div class="question-chips" id="questionChips">
+                <button class="question-chip" onclick="askQuestion('What types of roles is Pamela targeting and why?')">Target roles & motivation</button>
+                <button class="question-chip" onclick="askQuestion('Walk me through her crisis communication expertise')">Crisis communication deep-dive</button>
+                <button class="question-chip" onclick="askQuestion('What are her most impressive achievements?')">Key achievements</button>
+                <button class="question-chip" onclick="askQuestion('How does she approach team leadership and development?')">Leadership philosophy</button>
+            </div>
+        </div>
+
+        <div class="messages" id="messages">
+            <div class="message bot">
+                <div class="message-bubble">
+                    Hi! I'm Pamela's AI assistant with deep knowledge of her 17-year career in university communications, marketing, and recruitment. I can share detailed insights about her experience, approach, and what makes her unique. What would you like to explore first?
+                </div>
+            </div>
+        </div>
+
+        <div class="typing-indicator" id="typingIndicator">
+            <span class="typing-dots">Thinking</span>
+        </div>
+
+        <div class="input-container">
+            <form class="input-form" onsubmit="sendMessage(event)">
+                <input type="text" class="message-input" id="messageInput" placeholder="Ask about Pamela's experience, specific projects, or career insights...">
+                <button type="submit" class="send-button">Send</button>
+            </form>
+        </div>
+
+        <div class="feedback-container">
+            Was this conversation helpful? 
+            <div class="rating-buttons">
+                <button class="rating-btn" onclick="provideFeedback('positive')" title="Helpful">👍</button>
+                <button class="rating-btn" onclick="provideFeedback('negative')" title="Not helpful">👎</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Conversation state and memory
+        let conversationMemory = {
+            topicsDiscussed: [],
+            visitorType: null,
+            currentContext: 'introduction',
+            askedQuestions: [],
+            userInterests: []
+        };
+
+        // Enhanced knowledge base with detailed case studies and role-specific content
+        const knowledgeBase = {
+            caseStudies: {
+                crisisCommunication: {
+                    title: "January 2025 Residence Emergency Response",
+                    challenge: "1400+ students needed emergency relocation due to infrastructure issues during peak winter term",
+                    approach: "Led crisis communication as critical emergency response team member, collaborating with University Relations",
+                    outcome: "Successfully managed week-long crisis with clear, supportive communications that maintained student trust",
+                    impact: "Featured in CTV news coverage highlighting effective crisis management",
+                    skillsUsed: ["Crisis communication", "Stakeholder management", "Emergency response", "Media relations"]
+                },
+                eventInnovation: {
+                    title: "You @ Waterloo Day 2022 - Post-COVID Revival",
+                    challenge: "First major in-person campus event in 2+ years, 7000+ attendees expected",
+                    approach: "Coordinated with 6 faculties, 20+ student services, implemented safety protocols",
+                    outcome: "Flawless execution with over 7000 attendees, successful return to in-person recruitment",
+                    impact: "Set standard for post-pandemic event management at university",
+                    skillsUsed: ["Event management", "Cross-functional leadership", "Risk management", "Stakeholder coordination"]
+                },
+                virtualInnovation: {
+                    title: "Live Virtual Campus Tour Development",
+                    challenge: "Need for engaging virtual recruitment during COVID restrictions",
+                    approach: "Led development of interactive live virtual tour from concept to implementation",
+                    outcome: "Satisfaction increased from 33% to 66% 'very satisfied' ratings",
+                    impact: "Featured in Higher Ed Communications as best practice example",
+                    skillsUsed: ["Digital innovation", "User experience design", "Technology implementation", "Performance measurement"]
+                }
+            },
+            
+            roleSpecificContent: {
+                recruiter: {
+                    headerDesc: "I can provide detailed insights into Pamela's qualifications, achievements, and potential fit for your role.",
+                    suggestedQuestions: [
+                        "How does her experience align with our requirements?",
+                        "What are her key differentiators from other candidates?",
+                        "Can you share specific examples of her strategic impact?",
+                        "How does she handle high-pressure situations?"
+                    ]
+                },
+                peer: {
+                    headerDesc: "Let's explore Pamela's professional approaches, methodologies, and industry insights.",
+                    suggestedQuestions: [
+                        "What innovative strategies has she developed?",
+                        "How does she approach stakeholder management?",
+                        "What's her perspective on current industry challenges?",
+                        "Can you share her lessons learned from major projects?"
+                    ]
+                },
+                student: {
+                    headerDesc: "I can share insights about Pamela's career journey, mentorship style, and advice for growing professionals.",
+                    suggestedQuestions: [
+                        "What's her career development philosophy?",
+                        "How does she mentor and develop team members?",
+                        "What advice would she give to someone starting out?",
+                        "What skills are most important in this field?"
+                    ]
+                },
+                general: {
+                    headerDesc: "I'm here to share comprehensive insights about Pamela's professional background and expertise.",
+                    suggestedQuestions: [
+                        "What makes Pamela unique in her field?",
+                        "What are her most significant contributions?",
+                        "How has she evolved throughout her career?",
+                        "What drives her professional passion?"
+                    ]
+                }
+            },
+
+            // Enhanced responses with conversational intelligence
+            responses: {
+                targetRoles: {
+                    keywords: ['role', 'position', 'job', 'career', 'target', 'seeking', 'interest'],
+                    getResponse: (context) => {
+                        const base = "Pamela is strategically targeting senior communications and marketing leadership roles in three key sectors: higher education, healthcare, and social impact organizations. ";
+                        
+                        if (context.visitorType === 'recruiter') {
+                            return base + "She's particularly drawn to Executive Director or Director-level positions where she can leverage her 17 years of university experience while expanding into healthcare communications. Her ideal role combines strategic oversight ($700K+ budgets), crisis management, stakeholder relations, and team leadership. She's specifically interested in organizations tackling complex social challenges where clear communication drives meaningful impact.";
+                        } else if (context.visitorType === 'peer') {
+                            return base + "What's fascinating about her approach is how she's positioning her deep higher ed expertise as a competitive advantage in healthcare. She sees parallels between managing university stakeholders (students, faculty, parents, government) and healthcare communications (patients, providers, regulators, public). Her strategy focuses on organizations where her crisis management skills and policy communication experience are highly valued.";
+                        }
+                        return base + "Her career strategy is thoughtful - she's building on her proven higher education foundation while expanding into healthcare and social impact. She's attracted to organizations where strategic communication drives mission-critical outcomes, not just marketing metrics.";
+                    },
+                    followUps: ["Tell me more about her healthcare transition strategy", "What specific value does she bring from higher ed?", "How does she approach new industry sectors?"]
+                },
+
+                crisisExpertise: {
+                    keywords: ['crisis', 'emergency', 'pressure', 'difficult', 'challenging'],
+                    getResponse: (context) => {
+                        const base = "Pamela's crisis communication expertise was proven in January 2025 during a residence emergency affecting 1400+ students. ";
+                        
+                        if (context.visitorType === 'recruiter') {
+                            return base + "As lead communicator and critical emergency response team member, she managed all student communications throughout the week-long crisis. What sets her apart is her ability to maintain calm, clear messaging while coordinating with multiple stakeholders under extreme pressure. The situation was complex enough to warrant CTV news coverage, which highlighted how well it was handled. This demonstrates exactly the kind of crisis leadership healthcare organizations need - someone who can manage sensitive communications while keeping all parties informed and reassured.";
+                        }
+                        return base + "She served as the central communication hub, writing and sending all updates to affected students while collaborating with University Relations. Her approach balances transparency with reassurance - keeping stakeholders informed without creating additional panic. The week-long nature of this crisis required sustained communication excellence, not just initial response. Her work was recognized in media coverage as exemplary crisis management.";
+                    },
+                    followUps: ["What other challenging situations has she managed?", "How does she prepare for potential crises?", "What's her crisis communication framework?"]
+                }
+            }
+        };
+
+        function setVisitorType(type) {
+            conversationMemory.visitorType = type;
+            
+            // Update UI based on visitor type
+            const buttons = document.querySelectorAll('.visitor-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            // Update chat header
+            const headerDesc = document.getElementById('chatHeaderDesc');
+            headerDesc.textContent = knowledgeBase.roleSpecificContent[type].headerDesc;
+            
+            // Update suggested questions
+            updateSuggestedQuestions(type);
+            
+            // Show conversation context
+            const contextEl = document.getElementById('conversationContext');
+            const contextText = document.getElementById('contextText');
+            contextText.textContent = `Tailored for ${type === 'recruiter' ? 'hiring managers' : type === 'peer' ? 'industry peers' : type === 'student' ? 'students/early career' : 'general audience'}`;
+            contextEl.style.display = 'block';
+            
+            // Add contextual welcome message
+            setTimeout(() => {
+                const welcomeMessage = getWelcomeMessage(type);
+                addMessage(welcomeMessage, false);
+            }, 500);
+        }
+
+        function updateSuggestedQuestions(visitorType) {
+            const questionChips = document.getElementById('questionChips');
+            const questions = knowledgeBase.roleSpecificContent[visitorType].suggestedQuestions;
+            
+            questionChips.innerHTML = questions.map(q => 
+                `<button class="question-chip" onclick="askQuestion('${q}')">${q}</button>`
+            ).join('');
+        }
+
+        function getWelcomeMessage(visitorType) {
+            const messages = {
+                recruiter: "Great! I'll focus on Pamela's qualifications, measurable achievements, and how her experience translates to your organizational needs. What specific aspects of the role or her background would you like to explore?",
+                peer: "Perfect! I can share insights about Pamela's innovative approaches, methodologies, and professional perspectives. What aspects of her work or the industry would you like to discuss?",
+                student: "Wonderful! I'll share insights about Pamela's career journey, leadership philosophy, and advice for professional development. What would you like to learn about building a career in communications?",
+                general: "Thanks for your interest! I can provide comprehensive insights about Pamela's professional background and expertise. What would you like to know?"
+            };
+            return messages[visitorType];
+        }
+
+        function findBestResponse(message) {
+            const lowerMessage = message.toLowerCase();
+            let bestMatch = null;
+            let maxMatches = 0;
+
+            // Track the question for analytics
+            conversationMemory.askedQuestions.push(message);
+
+            for (const [key, data] of Object.entries(knowledgeBase.responses)) {
+                const matches = data.keywords.filter(keyword => lowerMessage.includes(keyword)).length;
+                if (matches > maxMatches) {
+                    maxMatches = matches;
+                    bestMatch = data;
+                }
+            }
+
+            if (bestMatch) {
+                // Add topic to memory
+                if (!conversationMemory.topicsDiscussed.includes(key)) {
+                    conversationMemory.topicsDiscussed.push(key);
+                }
+                
+                return {
+                    response: bestMatch.getResponse(conversationMemory),
+                    followUps: bestMatch.followUps || [],
+                    hasResources: key === 'crisis' || key === 'events'
+                };
+            }
+
+            // Enhanced default response with conversation memory
+            let defaultResponse = "That's a great question about Pamela! ";
+            
+            if (conversationMemory.topicsDiscussed.length > 0) {
+                defaultResponse += `We've talked about ${conversationMemory.topicsDiscussed.join(', ')}, so let me add some context. `;
+            }
+            
+            defaultResponse += "With 17 years in university communications and marketing, she brings deep expertise in crisis management, strategic planning, stakeholder relations, and team leadership. Her recent work includes managing $700K+ budgets, leading crisis communications for 1400+ affected students, and innovating virtual engagement strategies. What specific aspect would you like me to elaborate on?";
+            
+            return {
+                response: defaultResponse,
+                followUps: ["Tell me about a specific project", "What are her key strengths?", "How does she approach challenges?"],
+                hasResources: false
+            };
+        }
+
+        function addMessage(message, isUser = false, responseData = null) {
+            const messagesContainer = document.getElementById('messages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${isUser ? 'user' : 'bot'}`;
+            
+            const bubble = document.createElement('div');
+            bubble.className = 'message-bubble';
+            bubble.textContent = message;
+            
+            messageDiv.appendChild(bubble);
+            
+            // Add interactive elements for bot messages
+            if (!isUser && responseData) {
+                // Add follow-up suggestions
+                if (responseData.followUps && responseData.followUps.length > 0) {
+                    const followUpDiv = document.createElement('div');
+                    followUpDiv.className = 'follow-up-suggestions';
+                    responseData.followUps.forEach(followUp => {
+                        const btn = document.createElement('button');
+                        btn.className = 'follow-up-btn';
+                        btn.textContent = followUp;
+                        btn.onclick = () => askQuestion(followUp);
+                        followUpDiv.appendChild(btn);
+                    });
+                    messageDiv.appendChild(followUpDiv);
+                }
+                
+                // Add resource links for relevant topics
+                if (responseData.hasResources) {
+                    const resourceDiv = document.createElement('div');
+                    resourceDiv.className = 'resource-links';
+                    resourceDiv.innerHTML = `
+                        <a href="#" class="resource-link" onclick="showCaseStudy()">📋 Case Study Details</a>
+                        <a href="#" class="resource-link" onclick="downloadResume()">📄 Resume</a>
+                        <a href="#" class="resource-link" onclick="viewPortfolio()">🎯 Portfolio Examples</a>
+                    `;
+                    messageDiv.appendChild(resourceDiv);
+                }
+                
+                // Add message actions
+                const actionsDiv = document.createElement('div');
+                actionsDiv.className = 'message-actions';
+                actionsDiv.innerHTML = `
+                    <button class="action-btn" onclick="expandTopic('${message.substring(0, 20)}')">Tell me more</button>
+                    <button class="action-btn" onclick="relateTopic()">How does this relate to my needs?</button>
+                `;
+                messageDiv.appendChild(actionsDiv);
+            }
+            
+            messagesContainer.appendChild(messageDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function showTypingIndicator() {
+            document.getElementById('typingIndicator').style.display = 'block';
+            const messagesContainer = document.getElementById('messages');
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function hideTypingIndicator() {
+            document.getElementById('typingIndicator').style.display = 'none';
+        }
+
+        function askQuestion(question) {
+            document.getElementById('messageInput').value = question;
+            sendMessage(new Event('submit'));
+        }
+
+        function sendMessage(event) {
+            event.preventDefault();
+            
+            const input = document.getElementById('messageInput');
+            const message = input.value.trim();
+            
+            if (!message) return;
+            
+            addMessage(message, true);
+            input.value = '';
+            
+            showTypingIndicator();
+            
+            // Simulate more realistic response time based on question complexity
+            const responseTime = 1200 + (message.length * 20) + (Math.random() * 800);
+            
+            setTimeout(() => {
+                hideTypingIndicator();
+                const responseData = findBestResponse(message);
+                addMessage(responseData.response, false, responseData);
+            }, responseTime);
+        }
+
+        // Enhanced interactive functions
+        function expandTopic(topic) {
+            const expandedInfo = "Let me provide more context about this aspect of Pamela's experience...";
+            addMessage(expandedInfo, false);
+        }
+
+        function relateTopic() {
+            const visitorContext = conversationMemory.visitorType || 'general';
+            let response = "Here's how this specifically relates to your perspective: ";
+            
+            if (visitorContext === 'recruiter') {
+                response += "This demonstrates the exact kind of strategic thinking and execution capability you need for senior communications roles.";
+            } else if (visitorContext === 'peer') {
+                response += "This showcases innovative approaches you might adapt for your own strategic communications challenges.";
+            } else {
+                response += "This illustrates how strategic communications can drive organizational success.";
+            }
+            
+            addMessage(response, false);
+        }
+
+        function showCaseStudy() {
+            const caseStudy = knowledgeBase.caseStudies.crisisCommunication;
+            const response = `📋 **${caseStudy.title}**\n\n**Challenge:** ${caseStudy.challenge}\n\n**Approach:** ${caseStudy.approach}\n\n**Outcome:** ${caseStudy.outcome}\n\n**Impact:** ${caseStudy.impact}`;
+            addMessage(response, false);
+        }
+
+        function downloadResume() {
+            addMessage("📄 You can find Pamela's detailed resume and additional portfolio materials on her LinkedIn profile or by contacting her directly at phurvid@uwaterloo.ca", false);
+        }
+
+        function viewPortfolio() {
+            addMessage("🎯 I can share specific examples of Pamela's work, including the virtual campus tour featured in Higher Ed Communications, event materials, and communication strategies. What type of work sample would be most relevant for you?", false);
+        }
+
+        function provideFeedback(type) {
+            if (type === 'positive') {
+                addMessage("Thank you for the positive feedback! Is there anything else you'd like to know about
